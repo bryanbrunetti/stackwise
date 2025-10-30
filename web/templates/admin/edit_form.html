@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Edit Form - Stackwise</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            rel="stylesheet"
+        />
+        <link href="/static/css/style.css" rel="stylesheet" />
+        <style>
+            .form-header {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 40px 0;
+                margin-bottom: 40px;
+            }
+            .form-container {
+                max-width: 1000px;
+                margin: 0 auto;
+            }
+            .form-section {
+                background: white;
+                border-radius: 10px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                padding: 30px;
+                margin-bottom: 30px;
+            }
+            .section-title {
+                color: #667eea;
+                border-bottom: 2px solid #f0f0f0;
+                padding-bottom: 15px;
+                margin-bottom: 25px;
+            }
+            .choice-group {
+                background: #f8f9fa;
+                border-radius: 8px;
+                padding: 20px;
+                margin-bottom: 20px;
+                border-left: 4px solid #667eea;
+            }
+            .choice-item {
+                background: white;
+                border: 1px solid #dee2e6;
+                border-radius: 5px;
+                padding: 15px;
+                margin-bottom: 10px;
+                transition: all 0.2s;
+            }
+            .choice-item:hover {
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                border-color: #667eea;
+            }
+            .upload-area {
+                border: 2px dashed #dee2e6;
+                border-radius: 10px;
+                padding: 40px;
+                text-align: center;
+                transition: all 0.3s;
+                cursor: pointer;
+            }
+            .upload-area:hover {
+                border-color: #667eea;
+                background: #f8f9fa;
+            }
+            .upload-area.drag-over {
+                border-color: #28a745;
+                background: #d4edda;
+            }
+            .stats-card {
+                background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                color: white;
+                border-radius: 10px;
+            }
+            .btn-save {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border: none;
+                padding: 12px 30px;
+                font-weight: 500;
+                border-radius: 25px;
+                transition: transform 0.2s;
+            }
+            .btn-save:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            }
+            .toggle-active {
+                transform: scale(1.2);
+            }
+        </style>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="/">
+                    <i class="fas fa-layer-group me-2"></i>
+                    Stackwise
+                </a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/admin"
+                                >Admin Panel</a
+                            >
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <main class="container-fluid">
+            {{if .error}}
+            <div
+                class="alert alert-danger alert-dismissible fade show"
+                role="alert"
+            >
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                {{.error}}
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                ></button>
+            </div>
+            {{end}} {{if .success}}
+            <div
+                class="alert alert-success alert-dismissible fade show"
+                role="alert"
+            >
+                <i class="fas fa-check-circle me-2"></i>
+                {{.success}}
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                ></button>
+            </div>
+            {{end}}
+
+            <div class="form-header">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="mb-2">
+                                <i class="fas fa-edit me-2"></i>
+                                Edit Form: {{.form.Title}}
+                            </h1>
+                            <p class="mb-0 opacity-75">
+                                Update form settings and manage choices
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="btn-group">
+                                <a
+                                    href="/forms/{{.form.ID}}"
+                                    class="btn btn-light me-2"
+                                    target="_blank"
+                                >
+                                    <i class="fas fa-eye me-2"></i>
+                                    Preview
+                                </a>
+                                <a href="/admin" class="btn btn-outline-light">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    Back
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="form-container">
+                    <!-- Form Statistics -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="card stats-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-list fa-2x mb-2"></i>
+                                    <h3 class="mb-1">{{len .form.Choices}}</h3>
+                                    <p class="mb-0">Choices</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stats-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-users fa-2x mb-2"></i>
+                                    <h3 class="mb-1">
+                                        {{len .form.Responses}}
+                                    </h3>
+                                    <p class="mb-0">Responses</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stats-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-calendar fa-2x mb-2"></i>
+                                    <h3 class="mb-1">
+                                        {{.form.CreatedAt.Format "Jan 2"}}
+                                    </h3>
+                                    <p class="mb-0">Created</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stats-card">
+                                <div class="card-body text-center">
+                                    <i
+                                        class="fas {{if .form.Active}}fa-play{{else}}fa-pause{{end}} fa-2x mb-2"
+                                    ></i>
+                                    <h3 class="mb-1">
+                                        {{if
+                                        .form.Active}}Active{{else}}Inactive{{end}}
+                                    </h3>
+                                    <p class="mb-0">Status</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Settings -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-cogs me-2"></i>
+                            Form Settings
+                        </h3>
+
+                        <form
+                            id="update-form"
+                            onsubmit="updateForm(event)"
+                            method="POST"
+                        >
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label
+                                        for="title"
+                                        class="form-label fw-bold"
+                                    >
+                                        Form Title
+                                    </label>
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="title"
+                                        name="title"
+                                        value="{{.form.Title}}"
+                                        required
+                                    />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label
+                                        for="top_x"
+                                        class="form-label fw-bold"
+                                    >
+                                        Top X Limit
+                                    </label>
+                                    <input
+                                        type="number"
+                                        class="form-control"
+                                        id="top_x"
+                                        name="top_x"
+                                        value="{{.form.TopX}}"
+                                        min="0"
+                                    />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label fw-bold">
+                                        Active Status
+                                    </label>
+                                    <div class="form-check form-switch">
+                                        <input
+                                            class="form-check-input toggle-active"
+                                            type="checkbox"
+                                            id="active"
+                                            name="active"
+                                            {{if
+                                            .form.Active}}checked{{end}}
+                                        />
+                                        <label
+                                            class="form-check-label"
+                                            for="active"
+                                        >
+                                            Form is active
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label
+                                    for="description"
+                                    class="form-label fw-bold"
+                                >
+                                    Description
+                                </label>
+                                <textarea
+                                    class="form-control"
+                                    id="description"
+                                    name="description"
+                                    rows="3"
+                                >
+{{.form.Description}}</textarea
+                                >
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="btn btn-save text-white"
+                            >
+                                <i class="fas fa-save me-2"></i>
+                                Update Form Settings
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- CSV Upload -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-upload me-2"></i>
+                            Upload Choices
+                        </h3>
+
+                        <div class="upload-area" onclick="triggerFileUpload()">
+                            <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+                            <h5>Upload CSV File</h5>
+                            <p class="text-muted mb-0">
+                                Click here or drag and drop your CSV file
+                            </p>
+                            <small class="text-muted">
+                                Format: Choice Name, Group (optional),
+                                Description (optional)
+                            </small>
+                            <input
+                                type="file"
+                                id="csv-file"
+                                accept=".csv"
+                                style="display: none"
+                                onchange="uploadCSV()"
+                            />
+                        </div>
+
+                        <div
+                            id="upload-status"
+                            class="mt-3"
+                            style="display: none"
+                        ></div>
+                    </div>
+
+                    <!-- Current Choices -->
+                    {{if .choices}}
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-list-ul me-2"></i>
+                            Current Choices ({{len .form.Choices}} total)
+                        </h3>
+
+                        {{range $group, $choices := .choices}}
+                        <div class="choice-group">
+                            <h5 class="mb-3">
+                                <i class="fas fa-folder me-2"></i>
+                                {{if eq $group
+                                ""}}Ungrouped{{else}}{{$group}}{{end}}
+                                <span class="badge bg-primary ms-2"
+                                    >{{len $choices}}</span
+                                >
+                            </h5>
+                            <div class="row">
+                                {{range $choices}}
+                                <div class="col-md-6 mb-2">
+                                    <div class="choice-item">
+                                        <div
+                                            class="d-flex justify-content-between align-items-start"
+                                        >
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">{{.Name}}</h6>
+                                                {{if .Description}}
+                                                <small class="text-muted"
+                                                    >{{.Description}}</small
+                                                >
+                                                {{end}}
+                                            </div>
+                                            <small class="text-muted ms-2"
+                                                >#{{.ID}}</small
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                                {{end}}
+                            </div>
+                        </div>
+                        {{end}}
+                    </div>
+                    {{else}}
+                    <div class="form-section">
+                        <div class="text-center py-5">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted mb-3">
+                                No Choices Added Yet
+                            </h4>
+                            <p class="text-muted">
+                                Upload a CSV file to add choices to your form.
+                            </p>
+                        </div>
+                    </div>
+                    {{end}}
+
+                    <!-- Quick Actions -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-bolt me-2"></i>
+                            Quick Actions
+                        </h3>
+
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <a
+                                    href="/forms/{{.form.ID}}"
+                                    class="btn btn-outline-primary w-100"
+                                    target="_blank"
+                                >
+                                    <i class="fas fa-eye me-2"></i>
+                                    Preview Form
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <a
+                                    href="/forms/{{.form.ID}}/results"
+                                    class="btn btn-outline-success w-100"
+                                >
+                                    <i class="fas fa-chart-bar me-2"></i>
+                                    View Results
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <button
+                                    class="btn btn-outline-info w-100"
+                                    onclick="copyFormLink()"
+                                >
+                                    <i class="fas fa-link me-2"></i>
+                                    Copy Link
+                                </button>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <button
+                                    class="btn btn-outline-danger w-100"
+                                    onclick="confirmDelete()"
+                                >
+                                    <i class="fas fa-trash me-2"></i>
+                                    Delete Form
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-light py-4 mt-5">
+            <div class="container text-center">
+                <p class="text-muted mb-0">
+                    &copy; 2024 Stackwise - Rank Choice Forms
+                </p>
+            </div>
+        </footer>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Delete Form
+                        </h5>
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>
+                            Are you sure you want to delete the form
+                            "<strong>{{.form.Title}}</strong>"?
+                        </p>
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Warning:</strong> This action cannot be
+                            undone. All responses and choices will be
+                            permanently deleted.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-danger"
+                            onclick="deleteForm()"
+                        >
+                            <i class="fas fa-trash me-2"></i>
+                            Delete Form
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="/static/js/app.js"></script>
+        <script>
+            const formId = {{.form.ID}};
+
+            // Update form settings
+            function updateForm(event) {
+                event.preventDefault();
+                const formData = new FormData(event.target);
+
+                fetch(`/admin/forms/${formId}/update`, {
+                    method: "POST",
+                    body: formData,
+                })
+                    .then((response) => response.json())
+                    .then((data) => {
+                        if (data.success) {
+                            showAlert("success", "Form updated successfully!");
+                        } else {
+                            showAlert(
+                                "danger",
+                                "Error updating form: " + (data.error || "Unknown error"),
+                            );
+                        }
+                    })
+                    .catch((error) => {
+                        showAlert("danger", "Error updating form: " + error);
+                    });
+            }
+
+            // Trigger file upload
+            function triggerFileUpload() {
+                document.getElementById("csv-file").click();
+            }
+
+            // Upload CSV file
+            function uploadCSV() {
+                const fileInput = document.getElementById("csv-file");
+                const file = fileInput.files[0];
+
+                if (!file) return;
+
+                const formData = new FormData();
+                formData.append("csv_file", file);
+
+                const statusDiv = document.getElementById("upload-status");
+                statusDiv.style.display = "block";
+                statusDiv.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-spinner fa-spin me-2"></i>
+                        Uploading CSV file...
+                    </div>
+                `;
+
+                fetch(`/admin/forms/${formId}/upload-csv`, {
+                    method: "POST",
+                    body: formData,
+                })
+                    .then((response) => response.json())
+                    .then((data) => {
+                        if (data.success) {
+                            statusDiv.innerHTML = `
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check me-2"></i>
+                                    ${data.message || "CSV uploaded successfully!"}
+                                </div>
+                            `;
+                            // Reload page to show new choices
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            statusDiv.innerHTML = `
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    ${data.error || "Upload failed"}
+                                </div>
+                            `;
+                        }
+                    })
+                    .catch((error) => {
+                        statusDiv.innerHTML = `
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Error uploading file: ${error}
+                            </div>
+                        `;
+                    });
+            }
+
+            // Copy form link
+            function copyFormLink() {
+                const link = `${window.location.origin}/forms/${formId}`;
+                navigator.clipboard
+                    .writeText(link)
+                    .then(() => {
+                        showAlert("success", "Form link copied to clipboard!");
+                    })
+                    .catch(() => {
+                        prompt("Copy this link:", link);
+                    });
+            }
+
+            // Confirm delete
+            function confirmDelete() {
+                new bootstrap.Modal(document.getElementById("deleteModal")).show();
+            }
+
+            // Delete form
+            function deleteForm() {
+                fetch(`/admin/forms/${formId}`, {
+                    method: "DELETE",
+                })
+                    .then((response) => response.json())
+                    .then((data) => {
+                        if (data.success) {
+                            showAlert("success", "Form deleted successfully!");
+                            setTimeout(() => (window.location.href = "/admin"), 1500);
+                        } else {
+                            showAlert(
+                                "danger",
+                                "Error deleting form: " + (data.error || "Unknown error"),
+                            );
+                        }
+                    })
+                    .catch((error) => {
+                        showAlert("danger", "Error deleting form: " + error);
+                    });
+            }
+
+            // Show alert
+            function showAlert(type, message) {
+                const alertDiv = document.createElement("div");
+                alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+                alertDiv.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+
+                const container = document.querySelector("main");
+                container.insertBefore(alertDiv, container.firstChild);
+
+                // Auto-dismiss after 5 seconds
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 5000);
+            }
+
+            // Drag and drop for CSV upload
+            const uploadArea = document.querySelector(".upload-area");
+
+            uploadArea.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                uploadArea.classList.add("drag-over");
+            });
+
+            uploadArea.addEventListener("dragleave", (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove("drag-over");
+            });
+
+            uploadArea.addEventListener("drop", (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove("drag-over");
+
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const fileInput = document.getElementById("csv-file");
+                    fileInput.files = files;
+                    uploadCSV();
+                }
+            });
+        </script>
+    </body>
+</html>

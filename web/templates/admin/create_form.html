@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Create New Form - Stackwise</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            rel="stylesheet"
+        />
+        <link href="/static/css/style.css" rel="stylesheet" />
+        <style>
+            .form-header {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 40px 0;
+                margin-bottom: 40px;
+            }
+            .form-container {
+                max-width: 800px;
+                margin: 0 auto;
+            }
+            .form-section {
+                background: white;
+                border-radius: 10px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                padding: 30px;
+                margin-bottom: 30px;
+            }
+            .section-title {
+                color: #667eea;
+                border-bottom: 2px solid #f0f0f0;
+                padding-bottom: 15px;
+                margin-bottom: 25px;
+            }
+            .help-text {
+                background: #f8f9fa;
+                border-left: 4px solid #667eea;
+                padding: 15px;
+                margin-top: 15px;
+                border-radius: 0 5px 5px 0;
+            }
+            .btn-create {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border: none;
+                padding: 12px 30px;
+                font-weight: 500;
+                border-radius: 25px;
+                transition: transform 0.2s;
+            }
+            .btn-create:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            }
+            .preview-section {
+                background: #f8f9fa;
+                border-radius: 10px;
+                padding: 20px;
+                border: 2px dashed #dee2e6;
+            }
+        </style>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="/">
+                    <i class="fas fa-layer-group me-2"></i>
+                    Stackwise
+                </a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/admin"
+                                >Admin Panel</a
+                            >
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <main class="container-fluid">
+            {{if .error}}
+            <div
+                class="alert alert-danger alert-dismissible fade show"
+                role="alert"
+            >
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                {{.error}}
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                ></button>
+            </div>
+            {{end}} {{if .success}}
+            <div
+                class="alert alert-success alert-dismissible fade show"
+                role="alert"
+            >
+                <i class="fas fa-check-circle me-2"></i>
+                {{.success}}
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                ></button>
+            </div>
+            {{end}}
+
+            <div class="form-header">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="mb-2">
+                                <i class="fas fa-plus-circle me-2"></i>
+                                Create New Form
+                            </h1>
+                            <p class="mb-0 opacity-75">
+                                Set up a new rank choice form for collecting
+                                preferences
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="/admin" class="btn btn-light">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Back to Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="form-container">
+                    <form
+                        id="create-form"
+                        method="POST"
+                        action="/admin/forms/create"
+                    >
+                        <!-- Basic Information -->
+                        <div class="form-section">
+                            <h3 class="section-title">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Basic Information
+                            </h3>
+
+                            <div class="mb-4">
+                                <label for="title" class="form-label fw-bold">
+                                    Form Title
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    class="form-control form-control-lg"
+                                    id="title"
+                                    name="title"
+                                    placeholder="Enter a descriptive title for your form"
+                                    required
+                                />
+                                <div class="form-text">
+                                    Choose a clear, descriptive title that
+                                    explains what users will be ranking
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label
+                                    for="description"
+                                    class="form-label fw-bold"
+                                >
+                                    Description
+                                    <span class="text-muted">(Optional)</span>
+                                </label>
+                                <textarea
+                                    class="form-control"
+                                    id="description"
+                                    name="description"
+                                    rows="4"
+                                    placeholder="Provide instructions or context for your form..."
+                                ></textarea>
+                                <div class="form-text">
+                                    Help users understand what they're ranking
+                                    and any special instructions
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ranking Settings -->
+                        <div class="form-section">
+                            <h3 class="section-title">
+                                <i class="fas fa-cogs me-2"></i>
+                                Ranking Settings
+                            </h3>
+
+                            <div class="mb-4">
+                                <label for="top_x" class="form-label fw-bold">
+                                    Limit to Top X Choices
+                                    <span class="text-muted">(Optional)</span>
+                                </label>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <input
+                                            type="number"
+                                            class="form-control"
+                                            id="top_x"
+                                            name="top_x"
+                                            min="0"
+                                            placeholder="0"
+                                        />
+                                    </div>
+                                    <div
+                                        class="col-md-9 d-flex align-items-center"
+                                    >
+                                        <span class="text-muted"
+                                            >Leave blank or set to 0 for no
+                                            limit</span
+                                        >
+                                    </div>
+                                </div>
+                                <div class="help-text">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Top X Setting:</strong> Limit how
+                                    many choices users can rank. For example,
+                                    setting this to 5 means users can only rank
+                                    their top 5 choices instead of all available
+                                    options. This is useful for forms with many
+                                    choices where you only care about the most
+                                    preferred items.
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="form-check form-switch">
+                                    <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        id="free_text_enabled"
+                                        name="free_text_enabled"
+                                        checked
+                                    />
+                                    <label
+                                        class="form-check-label fw-bold"
+                                        for="free_text_enabled"
+                                    >
+                                        Allow Additional Comments
+                                    </label>
+                                </div>
+                                <div class="form-text">
+                                    Users can provide additional text feedback
+                                    along with their rankings
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preview Section -->
+                        <div class="form-section">
+                            <h3 class="section-title">
+                                <i class="fas fa-eye me-2"></i>
+                                Form Preview
+                            </h3>
+
+                            <div class="preview-section">
+                                <div id="form-preview">
+                                    <div class="text-center text-muted">
+                                        <i
+                                            class="fas fa-file-alt fa-3x mb-3"
+                                        ></i>
+                                        <p>
+                                            Enter a title above to see a preview
+                                            of your form
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Next Steps Information -->
+                        <div class="form-section">
+                            <h3 class="section-title">
+                                <i class="fas fa-forward me-2"></i>
+                                Next Steps
+                            </h3>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex">
+                                        <div class="me-3">
+                                            <i
+                                                class="fas fa-upload fa-2x text-primary"
+                                            ></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="mb-1">
+                                                1. Upload Choices
+                                            </h5>
+                                            <p class="text-muted mb-0">
+                                                After creating your form, you'll
+                                                upload a CSV file with your
+                                                ranking choices.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex">
+                                        <div class="me-3">
+                                            <i
+                                                class="fas fa-share-alt fa-2x text-success"
+                                            ></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="mb-1">
+                                                2. Share & Collect
+                                            </h5>
+                                            <p class="text-muted mb-0">
+                                                Share your form link to start
+                                                collecting ranked responses from
+                                                users.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="help-text">
+                                <i class="fas fa-file-csv me-2"></i>
+                                <strong>CSV Format:</strong> Your CSV file
+                                should have three columns: <br />Column 1:
+                                Choice Name (required) | Column 2: Group
+                                (optional) | Column 3: Description (optional)
+                                <br />Example: "Pizza, Food, Delicious Italian
+                                dish with various toppings"
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="text-center">
+                            <button
+                                type="submit"
+                                class="btn btn-primary btn-create btn-lg me-3"
+                            >
+                                <i class="fas fa-plus me-2"></i>
+                                Create Form
+                            </button>
+                            <a
+                                href="/admin"
+                                class="btn btn-outline-secondary btn-lg"
+                            >
+                                <i class="fas fa-times me-2"></i>
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-light py-4 mt-5">
+            <div class="container text-center">
+                <p class="text-muted mb-0">
+                    &copy; 2024 Stackwise - Rank Choice Forms
+                </p>
+            </div>
+        </footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="/static/js/app.js"></script>
+        <script>
+            // Real-time form preview
+            function updatePreview() {
+                const title = document.getElementById("title").value;
+                const description =
+                    document.getElementById("description").value;
+                const topX = document.getElementById("top_x").value;
+                const freeTextEnabled =
+                    document.getElementById("free_text_enabled").checked;
+
+                const previewContainer =
+                    document.getElementById("form-preview");
+
+                if (!title.trim()) {
+                    previewContainer.innerHTML = `
+            <div class="text-center text-muted">
+                <i class="fas fa-file-alt fa-3x mb-3"></i>
+                <p>Enter a title above to see a preview of your form</p>
+            </div>
+        `;
+                    return;
+                }
+
+                let topXText = "";
+                if (topX && parseInt(topX) > 0) {
+                    topXText = `<div class="alert alert-info mb-3">
+            <i class="fas fa-trophy me-2"></i>
+            Users will rank their top <strong>${topX}</strong> choices
+        </div>`;
+                }
+
+                let freeTextSection = "";
+                if (freeTextEnabled) {
+                    freeTextSection = `
+            <div class="mb-3">
+                <label class="form-label fw-bold">Additional Comments (Optional)</label>
+                <textarea class="form-control" rows="3" placeholder="Any additional thoughts or feedback..."></textarea>
+            </div>
+        `;
+                }
+
+                previewContainer.innerHTML = `
+        <div class="border rounded p-4 bg-white">
+            <h2 class="text-primary mb-3">${title}</h2>
+            ${
+                description
+                    ? `<p class="text-muted mb-4">${description}</p>`
+                    : ""
+            }
+            ${topXText}
+
+            <div class="mb-4">
+                <h5 class="mb-3">Drag and drop to rank your choices:</h5>
+                <div class="alert alert-light">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Choices will appear here after uploading your CSV file
+                </div>
+            </div>
+
+            ${freeTextSection}
+
+            <button class="btn btn-primary" disabled>
+                <i class="fas fa-paper-plane me-2"></i>
+                Submit Rankings
+            </button>
+        </div>
+    `;
+            }
+
+            // Add event listeners for real-time preview
+            document
+                .getElementById("title")
+                .addEventListener("input", updatePreview);
+            document
+                .getElementById("description")
+                .addEventListener("input", updatePreview);
+            document
+                .getElementById("top_x")
+                .addEventListener("input", updatePreview);
+            document
+                .getElementById("free_text_enabled")
+                .addEventListener("change", updatePreview);
+
+            // Form validation
+            document
+                .getElementById("create-form")
+                .addEventListener("submit", function (e) {
+                    const title = document.getElementById("title").value.trim();
+
+                    if (!title) {
+                        e.preventDefault();
+                        alert("Please enter a form title");
+                        document.getElementById("title").focus();
+                        return false;
+                    }
+
+                    const topX = document.getElementById("top_x").value;
+                    if (topX && (parseInt(topX) < 0 || isNaN(parseInt(topX)))) {
+                        e.preventDefault();
+                        alert("Top X must be a valid number (0 or greater)");
+                        document.getElementById("top_x").focus();
+                        return false;
+                    }
+                });
+
+            // Initialize preview
+            updatePreview();
+        </script>
+    </body>
+</html>

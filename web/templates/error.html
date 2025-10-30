@@ -1,0 +1,155 @@
+{{template "layout/base.html" .}}
+
+{{define "head"}}
+<style>
+    .error-header {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        padding: 80px 0;
+        margin-bottom: 60px;
+    }
+    .error-container {
+        max-width: 600px;
+        margin: 0 auto;
+        text-align: center;
+    }
+    .error-icon {
+        font-size: 5rem;
+        color: #dc3545;
+        margin-bottom: 30px;
+        opacity: 0.8;
+    }
+    .error-code {
+        font-size: 8rem;
+        font-weight: bold;
+        color: #dc3545;
+        margin-bottom: 20px;
+        opacity: 0.1;
+        line-height: 1;
+    }
+    .error-message {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        padding: 40px;
+        margin-bottom: 40px;
+    }
+    .error-actions {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 30px;
+    }
+    .btn-home {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 12px 30px;
+        font-weight: 500;
+        border-radius: 25px;
+        transition: transform 0.2s;
+    }
+    .btn-home:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    .suggestions {
+        text-align: left;
+        margin-top: 30px;
+    }
+    .suggestion-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 0;
+        color: #666;
+    }
+    .suggestion-icon {
+        color: #667eea;
+        margin-right: 15px;
+        width: 20px;
+    }
+</style>
+{{end}}
+
+{{define "content"}}
+<div class="error-header">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">Oops! Something went wrong</h1>
+        <p class="lead opacity-90">We encountered an error while processing your request</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="error-container">
+        <div class="error-code">!</div>
+
+        <div class="error-message">
+            <div class="error-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+
+            <h3 class="text-danger mb-3">Error Occurred</h3>
+
+            <p class="text-muted mb-4">
+                {{if .error}}
+                    {{.error}}
+                {{else}}
+                    An unexpected error occurred while processing your request. Please try again.
+                {{end}}
+            </p>
+
+            <div class="suggestions">
+                <h6 class="text-muted mb-3">Here are some things you can try:</h6>
+
+                <div class="suggestion-item">
+                    <i class="fas fa-refresh suggestion-icon"></i>
+                    <span>Refresh the page and try again</span>
+                </div>
+
+                <div class="suggestion-item">
+                    <i class="fas fa-arrow-left suggestion-icon"></i>
+                    <span>Go back to the previous page</span>
+                </div>
+
+                <div class="suggestion-item">
+                    <i class="fas fa-home suggestion-icon"></i>
+                    <span>Return to the homepage</span>
+                </div>
+
+                <div class="suggestion-item">
+                    <i class="fas fa-clock suggestion-icon"></i>
+                    <span>Wait a moment and try again later</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="error-actions">
+            <h5 class="mb-3">What would you like to do?</h5>
+
+            <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                <button onclick="history.back()" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Go Back
+                </button>
+
+                <button onclick="location.reload()" class="btn btn-outline-primary">
+                    <i class="fas fa-refresh me-2"></i>
+                    Refresh Page
+                </button>
+
+                <a href="/" class="btn btn-home">
+                    <i class="fas fa-home me-2"></i>
+                    Go to Homepage
+                </a>
+            </div>
+
+            <div class="mt-4">
+                <small class="text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    If this error persists, please contact support or try again later
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}

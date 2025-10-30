@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Admin Dashboard - Stackwise</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            rel="stylesheet"
+        />
+        <link href="/static/css/style.css" rel="stylesheet" />
+        <style>
+            .admin-header {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 40px 0;
+                margin-bottom: 40px;
+            }
+            .form-card {
+                transition: transform 0.2s ease-in-out;
+                border: none;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            }
+            .form-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            }
+            .status-badge {
+                font-size: 0.75rem;
+                padding: 4px 8px;
+            }
+            .stats-card {
+                background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                color: white;
+                border-radius: 10px;
+            }
+            .quick-actions {
+                background: #f8f9fa;
+                border-radius: 10px;
+                padding: 20px;
+            }
+        </style>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="/">
+                    <i class="fas fa-layer-group me-2"></i>
+                    Stackwise
+                </a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/admin"
+                                >Admin Panel</a
+                            >
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <main class="container-fluid">
+            {{if .error}}
+            <div
+                class="alert alert-danger alert-dismissible fade show"
+                role="alert"
+            >
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                {{.error}}
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                ></button>
+            </div>
+            {{end}} {{if .success}}
+            <div
+                class="alert alert-success alert-dismissible fade show"
+                role="alert"
+            >
+                <i class="fas fa-check-circle me-2"></i>
+                {{.success}}
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                ></button>
+            </div>
+            {{end}}
+
+            <div class="admin-header">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="mb-2">
+                                <i class="fas fa-cogs me-2"></i>
+                                Admin Dashboard
+                            </h1>
+                            <p class="mb-0 opacity-75">
+                                Manage your ranking forms and view analytics
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a
+                                href="/admin/forms/create"
+                                class="btn btn-light btn-lg"
+                            >
+                                <i class="fas fa-plus me-2"></i>
+                                Create New Form
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <!-- Quick Stats -->
+                <div class="row mb-5">
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card">
+                            <div class="card-body text-center">
+                                <i class="fas fa-clipboard-list fa-2x mb-2"></i>
+                                <h3 class="mb-1">{{len .forms}}</h3>
+                                <p class="mb-0">Total Forms</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card">
+                            <div class="card-body text-center">
+                                <i class="fas fa-play-circle fa-2x mb-2"></i>
+                                <h3 class="mb-1">
+                                    {{$active := 0}} {{range .forms}} {{if
+                                    .Active}}{{$active = add $active 1}}{{end}}
+                                    {{end}} {{$active}}
+                                </h3>
+                                <p class="mb-0">Active Forms</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card">
+                            <div class="card-body text-center">
+                                <i class="fas fa-list fa-2x mb-2"></i>
+                                <h3 class="mb-1">
+                                    {{$choices := 0}} {{range .forms}}
+                                    {{$choices = add $choices (len .Choices)}}
+                                    {{end}} {{$choices}}
+                                </h3>
+                                <p class="mb-0">Total Choices</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card">
+                            <div class="card-body text-center">
+                                <i class="fas fa-users fa-2x mb-2"></i>
+                                <h3 class="mb-1">
+                                    {{$responses := 0}} {{range .forms}}
+                                    {{$responses = add $responses (len
+                                    .Responses)}} {{end}} {{$responses}}
+                                </h3>
+                                <p class="mb-0">Total Responses</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions mb-5">
+                    <h4 class="mb-3">
+                        <i class="fas fa-bolt me-2"></i>
+                        Quick Actions
+                    </h4>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a
+                                href="/admin/forms/create"
+                                class="btn btn-outline-primary btn-lg w-100"
+                            >
+                                <i class="fas fa-plus me-2"></i>
+                                Create New Form
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a
+                                href="/"
+                                class="btn btn-outline-secondary btn-lg w-100"
+                            >
+                                <i class="fas fa-eye me-2"></i>
+                                View Public Site
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Forms Management -->
+                <div
+                    class="d-flex justify-content-between align-items-center mb-4"
+                >
+                    <h3>
+                        <i class="fas fa-list me-2"></i>
+                        Manage Forms
+                    </h3>
+                    <div class="btn-group" role="group">
+                        <input
+                            type="radio"
+                            class="btn-check"
+                            name="filter"
+                            id="all"
+                            autocomplete="off"
+                            checked
+                        />
+                        <label class="btn btn-outline-primary" for="all"
+                            >All</label
+                        >
+
+                        <input
+                            type="radio"
+                            class="btn-check"
+                            name="filter"
+                            id="active"
+                            autocomplete="off"
+                        />
+                        <label class="btn btn-outline-success" for="active"
+                            >Active</label
+                        >
+
+                        <input
+                            type="radio"
+                            class="btn-check"
+                            name="filter"
+                            id="inactive"
+                            autocomplete="off"
+                        />
+                        <label class="btn btn-outline-secondary" for="inactive"
+                            >Inactive</label
+                        >
+                    </div>
+                </div>
+
+                {{if .forms}}
+                <div class="row" id="forms-container">
+                    {{range .forms}}
+                    <div
+                        class="col-md-6 col-lg-4 mb-4 form-item"
+                        data-status="{{if .Active}}active{{else}}inactive{{end}}"
+                    >
+                        <div class="card form-card h-100">
+                            <div class="card-body">
+                                <div
+                                    class="d-flex justify-content-between align-items-start mb-3"
+                                >
+                                    <h5 class="card-title text-primary mb-0">
+                                        {{.Title}}
+                                    </h5>
+                                    {{if .Active}}
+                                    <span class="badge bg-success status-badge"
+                                        >Active</span
+                                    >
+                                    {{else}}
+                                    <span
+                                        class="badge bg-secondary status-badge"
+                                        >Inactive</span
+                                    >
+                                    {{end}}
+                                </div>
+
+                                {{if .Description}}
+                                <p class="card-text text-muted mb-3">
+                                    {{if gt (len .Description) 100}} {{slice
+                                    .Description 0 100}}... {{else}}
+                                    {{.Description}} {{end}}
+                                </p>
+                                {{end}}
+
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <div
+                                            class="bg-light rounded p-2 text-center"
+                                        >
+                                            <small class="text-muted d-block"
+                                                >Choices</small
+                                            >
+                                            <strong class="text-primary"
+                                                >{{len .Choices}}</strong
+                                            >
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div
+                                            class="bg-light rounded p-2 text-center"
+                                        >
+                                            <small class="text-muted d-block"
+                                                >Responses</small
+                                            >
+                                            <strong class="text-success"
+                                                >{{len .Responses}}</strong
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{if gt .TopX 0}}
+                                <div class="mb-3">
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fas fa-trophy me-1"></i>
+                                        Top {{.TopX}} choices
+                                    </span>
+                                </div>
+                                {{end}}
+
+                                <div class="d-grid gap-2">
+                                    <div class="btn-group">
+                                        <a
+                                            href="/admin/forms/{{.ID}}/edit"
+                                            class="btn btn-primary btn-sm"
+                                        >
+                                            <i class="fas fa-edit me-1"></i>
+                                            Edit
+                                        </a>
+                                        <a
+                                            href="/forms/{{.ID}}"
+                                            class="btn btn-outline-primary btn-sm"
+                                        >
+                                            <i class="fas fa-eye me-1"></i>
+                                            View
+                                        </a>
+                                        <a
+                                            href="/forms/{{.ID}}/results"
+                                            class="btn btn-outline-success btn-sm"
+                                        >
+                                            <i
+                                                class="fas fa-chart-bar me-1"
+                                            ></i>
+                                            Results
+                                        </a>
+                                    </div>
+                                    <button
+                                        class="btn btn-outline-danger btn-sm"
+                                        onclick="confirmDelete({{.ID}}, '{{.Title}}')"
+                                    >
+                                        <i class="fas fa-trash me-1"></i>
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    Created {{.CreatedAt.Format "Jan 2, 2006"}}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {{end}}
+                </div>
+                {{else}}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-clipboard-list fa-3x text-muted"></i>
+                    </div>
+                    <h4 class="text-muted mb-3">No Forms Created Yet</h4>
+                    <p class="text-muted mb-4">
+                        Get started by creating your first ranking form.
+                    </p>
+                    <a
+                        href="/admin/forms/create"
+                        class="btn btn-primary btn-lg"
+                    >
+                        <i class="fas fa-plus me-2"></i>
+                        Create Your First Form
+                    </a>
+                </div>
+                {{end}}
+
+                <!-- Delete Confirmation Modal -->
+                <div class="modal fade" id="deleteModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    <i
+                                        class="fas fa-exclamation-triangle text-warning me-2"
+                                    ></i>
+                                    Confirm Deletion
+                                </h5>
+                                <button
+                                    type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                ></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>
+                                    Are you sure you want to delete the form
+                                    "<strong id="form-title-to-delete"></strong
+                                    >"?
+                                </p>
+                                <p class="text-danger mb-0">
+                                    <i
+                                        class="fas fa-exclamation-triangle me-1"
+                                    ></i>
+                                    This action cannot be undone and will delete
+                                    all associated responses.
+                                </p>
+                            </div>
+                            <div class="modal-footer">
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-danger"
+                                    id="confirm-delete-btn"
+                                >
+                                    <i class="fas fa-trash me-1"></i>
+                                    Delete Form
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-light py-4 mt-5">
+            <div class="container text-center">
+                <p class="text-muted mb-0">
+                    &copy; 2024 Stackwise - Rank Choice Forms
+                </p>
+            </div>
+        </footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="/static/js/app.js"></script>
+        <script>
+            let formToDelete = null;
+
+            function confirmDelete(formId, formTitle) {
+                formToDelete = formId;
+                document.getElementById("form-title-to-delete").textContent =
+                    formTitle;
+                new bootstrap.Modal(
+                    document.getElementById("deleteModal"),
+                ).show();
+            }
+
+            document
+                .getElementById("confirm-delete-btn")
+                .addEventListener("click", function () {
+                    if (formToDelete) {
+                        fetch(`/admin/forms/${formToDelete}`, {
+                            method: "DELETE",
+                        })
+                            .then((response) => response.json())
+                            .then((data) => {
+                                if (data.success) {
+                                    location.reload();
+                                } else {
+                                    alert(
+                                        "Failed to delete form: " +
+                                            (data.error || "Unknown error"),
+                                    );
+                                }
+                            })
+                            .catch((error) => {
+                                alert("Error deleting form: " + error);
+                            });
+                    }
+                });
+
+            // Filter functionality
+            document
+                .querySelectorAll('input[name="filter"]')
+                .forEach((radio) => {
+                    radio.addEventListener("change", function () {
+                        const filter = this.id;
+                        const formItems =
+                            document.querySelectorAll(".form-item");
+
+                        formItems.forEach((item) => {
+                            const status = item.dataset.status;
+
+                            if (filter === "all" || filter === status) {
+                                item.style.display = "block";
+                            } else {
+                                item.style.display = "none";
+                            }
+                        });
+                    });
+                });
+        </script>
+    </body>
+</html>

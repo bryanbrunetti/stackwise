@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{{.form.Title}} - Stackwise</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            rel="stylesheet"
+        />
+        <link href="/static/css/style.css" rel="stylesheet" />
+        <style>
+            .form-header {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 60px 0;
+                margin-bottom: 40px;
+            }
+            .ranking-container {
+                background: white;
+                border-radius: 15px;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+                padding: 30px;
+                margin-bottom: 30px;
+            }
+            .choice-group {
+                background: #f8f9fa;
+                border-radius: 10px;
+                padding: 25px;
+                margin-bottom: 25px;
+                border-left: 5px solid #667eea;
+            }
+            .group-title {
+                color: #667eea;
+                font-weight: 600;
+                margin-bottom: 20px;
+                display: flex;
+                align-items: center;
+            }
+            .choices-list {
+                min-height: 100px;
+                border: 2px dashed #dee2e6;
+                border-radius: 10px;
+                padding: 15px;
+                background: white;
+            }
+            .choice-item {
+                background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+                border: 1px solid #dee2e6;
+                border-radius: 8px;
+                padding: 15px 20px;
+                margin-bottom: 10px;
+                cursor: move;
+                transition: all 0.3s ease;
+                position: relative;
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .choice-item:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+                border-color: #667eea;
+            }
+            .choice-item.dragging {
+                opacity: 0.5;
+                transform: rotate(5deg);
+            }
+            .rank-number {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border-radius: 50%;
+                width: 30px;
+                height: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: bold;
+                margin-right: 15px;
+                font-size: 14px;
+            }
+            .choice-content {
+                flex: 1;
+            }
+            .choice-controls {
+                display: flex;
+                gap: 5px;
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+            .choice-item:hover .choice-controls {
+                opacity: 1;
+            }
+            .ranking-instructions {
+                background: #e3f2fd;
+                border: 1px solid #bbdefb;
+                border-radius: 10px;
+                padding: 20px;
+                margin-bottom: 30px;
+            }
+            .top-x-notice {
+                background: #fff3cd;
+                border: 1px solid #ffeeba;
+                border-radius: 10px;
+                padding: 20px;
+                margin-bottom: 30px;
+            }
+            .submit-section {
+                background: #f8f9fa;
+                border-radius: 15px;
+                padding: 30px;
+                text-align: center;
+                border: 1px solid #dee2e6;
+            }
+            .btn-submit {
+                background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+                border: none;
+                padding: 15px 40px;
+                font-weight: 600;
+                font-size: 18px;
+                border-radius: 25px;
+                transition: all 0.3s;
+                box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            }
+            .btn-submit:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+            }
+            .empty-state {
+                text-align: center;
+                padding: 40px;
+                color: #6c757d;
+            }
+            .choice-item.in-ranking {
+                background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+                border-color: #28a745;
+            }
+            .choice-item.in-ranking .rank-number {
+                background: #28a745;
+            }
+        </style>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="/">
+                    <i class="fas fa-layer-group me-2"></i>
+                    Stackwise
+                </a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">Home</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <main>
+            <div class="form-header">
+                <div class="container text-center">
+                    <h1 class="display-5 fw-bold mb-3">{{.form.Title}}</h1>
+                    {{if .form.Description}}
+                    <p class="lead mb-0 opacity-90">{{.form.Description}}</p>
+                    {{end}}
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <!-- Instructions -->
+                        <div class="ranking-instructions">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="mb-2">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        How to Rank Your Choices
+                                    </h5>
+                                    <p class="mb-0">
+                                        Drag and drop items to rank them in
+                                        order of preference. Your #1 choice
+                                        should be at the top. You can also use
+                                        the arrow buttons to move items up or
+                                        down.
+                                    </p>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <i
+                                        class="fas fa-arrows-alt fa-3x text-primary opacity-75"
+                                    ></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Top X Notice -->
+                        {{if gt .form.TopX 0}}
+                        <div class="top-x-notice">
+                            <div class="d-flex align-items-center">
+                                <i
+                                    class="fas fa-trophy fa-2x text-warning me-3"
+                                ></i>
+                                <div>
+                                    <h6 class="mb-1 fw-bold">
+                                        Rank Your Top {{.form.TopX}} Choices Per
+                                        Group
+                                    </h6>
+                                    <p class="mb-0">
+                                        In each group below, drag to reorder
+                                        your top {{.form.TopX}} favorites. Only
+                                        your top {{.form.TopX}} will be
+                                        numbered.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {{end}}
+
+                        <form
+                            id="ranking-form"
+                            method="POST"
+                            action="/forms/{{.form.ID}}/submit"
+                        >
+                            <!-- Ranking Section -->
+                            {{if .choices}}
+                            <div class="ranking-container">
+                                <h4 class="text-center mb-4">
+                                    <i class="fas fa-sort me-2"></i>
+                                    Drag to Rank Your Choices
+                                </h4>
+
+                                {{range $group, $groupChoices := .choices}}
+                                <div class="choice-group">
+                                    <div class="group-title">
+                                        <i class="fas fa-folder-open me-2"></i>
+                                        {{if eq $group ""}}Available
+                                        Choices{{else}}{{$group}}{{end}}
+                                        <span class="badge bg-primary ms-2"
+                                            >{{len $groupChoices}}</span
+                                        >
+                                    </div>
+
+                                    <div
+                                        class="choices-list"
+                                        id="choices-{{$group}}"
+                                        data-group="{{$group}}"
+                                    >
+                                        {{range $choiceIndex, $choice :=
+                                        $groupChoices}}
+                                        <div
+                                            class="choice-item"
+                                            data-choice-id="{{$choice.ID}}"
+                                            data-choice-name="{{$choice.Name}}"
+                                            data-group="{{$group}}"
+                                            data-choice-index="{{$choiceIndex}}"
+                                        >
+                                            <div
+                                                class="rank-number"
+                                                style="{{if ge $choiceIndex $.form.TopX}}display: none;{{end}}"
+                                            >
+                                                {{if lt $choiceIndex
+                                                $.form.TopX}}{{add $choiceIndex
+                                                1}}{{end}}
+                                            </div>
+                                            <div class="choice-content">
+                                                <h6 class="mb-1 fw-bold">
+                                                    {{$choice.Name}}
+                                                </h6>
+                                                {{if $choice.Description}}
+                                                <p
+                                                    class="mb-0 text-muted small"
+                                                >
+                                                    {{$choice.Description}}
+                                                </p>
+                                                {{end}}
+                                            </div>
+                                            <div class="choice-controls">
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-primary move-up"
+                                                    title="Move up"
+                                                >
+                                                    <i
+                                                        class="fas fa-arrow-up"
+                                                    ></i>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-primary move-down"
+                                                    title="Move down"
+                                                >
+                                                    <i
+                                                        class="fas fa-arrow-down"
+                                                    ></i>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-secondary drag-handle"
+                                                    title="Drag to reorder"
+                                                >
+                                                    <i
+                                                        class="fas fa-grip-vertical"
+                                                    ></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        {{end}}
+                                    </div>
+                                </div>
+                                {{end}}
+
+                                <!-- Rankings Summary -->
+                                <div class="mt-4">
+                                    <h5 class="text-center mb-3">
+                                        <i class="fas fa-trophy me-2"></i>
+                                        Your Rankings Summary
+                                    </h5>
+                                    <div
+                                        id="rankings-display"
+                                        class="text-center text-muted"
+                                    >
+                                        <p>
+                                            Drag choices within each group to
+                                            rank them
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            {{else}}
+                            <div class="empty-state">
+                                <i class="fas fa-inbox fa-3x mb-3"></i>
+                                <h4>No Choices Available</h4>
+                                <p>
+                                    This form doesn't have any choices to rank
+                                    yet.
+                                </p>
+                            </div>
+                            {{end}}
+
+                            <!-- Comments Section -->
+                            <div class="ranking-container">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-comment me-2"></i>
+                                    Additional Comments (Optional)
+                                </h5>
+                                <textarea
+                                    class="form-control"
+                                    id="free-text"
+                                    name="free_text"
+                                    rows="4"
+                                    placeholder="Share any additional thoughts about your rankings..."
+                                >
+                                </textarea>
+                            </div>
+
+                            <!-- Submit Section -->
+                            {{if .choices}}
+                            <div class="submit-section">
+                                <h5 class="mb-3">Ready to Submit?</h5>
+                                <p class="text-muted mb-4">
+                                    Make sure you're happy with your rankings
+                                    before submitting.
+                                </p>
+                                <button
+                                    type="submit"
+                                    class="btn btn-submit text-white"
+                                    id="submit-btn"
+                                    disabled
+                                >
+                                    <i class="fas fa-paper-plane me-2"></i>
+                                    Submit My Rankings
+                                </button>
+                                <div class="mt-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-lock me-1"></i>
+                                        Your response is anonymous and secure
+                                    </small>
+                                </div>
+                            </div>
+                            {{end}}
+
+                            <!-- Hidden field for rankings -->
+                            <input
+                                type="hidden"
+                                id="rankings-data"
+                                name="rankings"
+                                value=""
+                            />
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-light py-4 mt-5">
+            <div class="container text-center">
+                <p class="text-muted mb-0">
+                    &copy; 2024 Stackwise - Rank Choice Forms
+                </p>
+            </div>
+        </footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+        <script src="/static/js/app.js"></script>
+        <script>
+            let rankings = [];
+            const maxRankings = {{.form.TopX}} || 0;
+
+            // Initialize sortable for each choice group (within group only)
+            document.querySelectorAll('.choices-list').forEach(list => {
+                new Sortable(list, {
+                    group: list.id, // Each group is independent
+                    animation: 150,
+                    ghostClass: 'sortable-ghost',
+                    chosenClass: 'sortable-chosen',
+                    dragClass: 'sortable-drag',
+                    onStart: function(evt) {
+                        evt.item.classList.add('dragging');
+                    },
+                    onEnd: function(evt) {
+                        evt.item.classList.remove('dragging');
+                        updateGroupRankings(evt.from);
+                        updateRankingsDisplay();
+                    }
+                });
+            });
+
+            // Update rankings for a specific group
+            function updateGroupRankings(groupList) {
+                const groupId = groupList.dataset.group;
+                const items = Array.from(groupList.children);
+
+                items.forEach((item, index) => {
+                    const rankNumber = item.querySelector('.rank-number');
+
+                    // Only show rank numbers for top X items
+                    if (index < maxRankings) {
+                        rankNumber.textContent = index + 1;
+                        rankNumber.style.display = '';
+                        item.classList.add('in-ranking');
+                    } else {
+                        rankNumber.style.display = 'none';
+                        item.classList.remove('in-ranking');
+                    }
+                });
+
+                updateAllRankings();
+            }
+
+            // Update rankings and display
+            function updateAllRankings() {
+                rankings = [];
+
+                // Collect rankings from all groups
+                document.querySelectorAll('.choices-list').forEach(list => {
+                    const groupId = list.dataset.group;
+                    const items = Array.from(list.children);
+
+                    items.forEach((item, index) => {
+                        if (index < maxRankings) {
+                            const choiceId = parseInt(item.dataset.choiceId);
+                            rankings.push({
+                                choice_id: choiceId,
+                                rank: index + 1,
+                                group: groupId
+                            });
+                        }
+                    });
+                });
+
+                // Update hidden field
+                document.getElementById('rankings-data').value = JSON.stringify(rankings);
+
+                // Enable/disable submit button
+                updateSubmitButton();
+            }
+
+            // Update rankings display summary
+            function updateRankingsDisplay() {
+                const display = document.getElementById('rankings-display');
+
+                if (rankings.length === 0) {
+                    display.innerHTML = '<p class="text-muted">Drag choices within each group to rank them</p>';
+                    return;
+                }
+
+                // Group rankings by group
+                const groupedRankings = {};
+                rankings.forEach(ranking => {
+                    if (!groupedRankings[ranking.group]) {
+                        groupedRankings[ranking.group] = [];
+                    }
+                    groupedRankings[ranking.group].push(ranking);
+                });
+
+                let html = '<div class="row">';
+                for (const [group, groupRankings] of Object.entries(groupedRankings)) {
+                    html += `<div class="col-md-6 mb-3">
+                        <h6 class="text-primary"><i class="fas fa-folder me-1"></i> ${group}</h6>
+                        <div class="list-group list-group-flush">`;
+
+                    groupRankings.sort((a, b) => a.rank - b.rank).forEach(ranking => {
+                        const item = document.querySelector(`[data-choice-id="${ranking.choice_id}"]`);
+                        const name = item ? item.dataset.choiceName : 'Unknown';
+                        html += `<div class="list-group-item border-0 py-1 px-0">
+                            <span class="badge bg-primary me-2">${ranking.rank}</span>
+                            <small>${name}</small>
+                        </div>`;
+                    });
+
+                    html += '</div></div>';
+                }
+                html += '</div>';
+
+                display.innerHTML = html;
+            }
+
+            // Update submit button state
+            function updateSubmitButton() {
+                const submitBtn = document.getElementById('submit-btn');
+                if (!submitBtn) return;
+
+                const hasRankings = rankings.length > 0;
+                const meetsMinimum = maxRankings === 0 || rankings.length >= Math.min(maxRankings, 1);
+
+                submitBtn.disabled = !hasRankings || !meetsMinimum;
+
+                if (submitBtn.disabled) {
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Drag items to rank them first';
+                } else {
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Submit My Rankings';
+                }
+            }
+
+            // Handle move up/down buttons
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.move-up')) {
+                    const item = e.target.closest('.choice-item');
+                    const prev = item.previousElementSibling;
+                    if (prev) {
+                        item.parentNode.insertBefore(item, prev);
+                        updateGroupRankings(item.parentNode);
+                        updateRankingsDisplay();
+                    }
+                } else if (e.target.closest('.move-down')) {
+                    const item = e.target.closest('.choice-item');
+                    const next = item.nextElementSibling;
+                    if (next) {
+                        item.parentNode.insertBefore(next, item);
+                        updateGroupRankings(item.parentNode);
+                        updateRankingsDisplay();
+                    }
+                }
+            });
+
+            // Initialize rankings on page load
+            document.querySelectorAll('.choices-list').forEach(list => {
+                updateGroupRankings(list);
+            });
+            updateRankingsDisplay();
+
+            // Form submission
+            document.getElementById('ranking-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                // Validate rankings
+                if (rankings.length === 0) {
+                    alert('Please rank at least one choice before submitting.');
+                    return;
+                }
+
+                // Collect form data
+                const formData = {
+                    user_id: '', // Will be generated server-side if empty
+                    free_text: document.getElementById('free-text').value || '',
+                    rankings: rankings
+                };
+
+                // Submit via fetch
+                fetch(`/forms/{{.form.ID}}/submit`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        if (data.redirect) {
+                            window.location.href = data.redirect;
+                        } else {
+                            alert('Thank you for your response!');
+                        }
+                    } else {
+                        alert('Error: ' + (data.error || 'Failed to submit response'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to submit response. Please try again.');
+                });
+            });
+
+            // Initialize on page load
+            document.addEventListener('DOMContentLoaded', function() {
+                updateRankings();
+            });
+        </script>
+    </body>
+</html>
