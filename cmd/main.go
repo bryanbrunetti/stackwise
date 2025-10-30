@@ -102,6 +102,11 @@ func main() {
 		admin.POST("/forms/:id/update", h.AdminUpdateForm)
 		admin.POST("/forms/:id/upload-csv", h.AdminUploadCSV)
 		admin.DELETE("/forms/:id", h.AdminDeleteForm)
+
+		// Form field management routes
+		admin.POST("/forms/:id/fields", h.AdminCreateFormField)
+		admin.PUT("/forms/:id/fields/:field_id", h.AdminUpdateFormField)
+		admin.DELETE("/forms/:id/fields/:field_id", h.AdminDeleteFormField)
 	}
 
 	// API routes

@@ -351,6 +351,77 @@
                             </div>
                             {{end}}
 
+                            <!-- Custom Fields -->
+                            {{if .form.FormFields}}
+                            <div class="ranking-container">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-user me-2"></i>
+                                    Additional Information
+                                </h5>
+                                {{range .form.FormFields}}
+                                <div class="mb-3">
+                                    <label
+                                        for="field-{{.ID}}"
+                                        class="form-label"
+                                    >
+                                        {{.Label}} {{if .Required}}
+                                        <span class="text-danger">*</span>
+                                        {{end}}
+                                    </label>
+                                    {{if eq .FieldType "textarea"}}
+                                    <textarea
+                                        class="form-control"
+                                        id="field-{{.ID}}"
+                                        name="field_{{.ID}}"
+                                        rows="3"
+                                        {{if
+                                        .Placeholder}}placeholder="{{.Placeholder}}"
+                                        {{end}}
+                                        {{if
+                                        .Required}}required{{end}}
+                                    ></textarea>
+                                    {{else if eq .FieldType "email"}}
+                                    <input
+                                        type="email"
+                                        class="form-control"
+                                        id="field-{{.ID}}"
+                                        name="field_{{.ID}}"
+                                        {{if
+                                        .Placeholder}}placeholder="{{.Placeholder}}"
+                                        {{end}}
+                                        {{if
+                                        .Required}}required{{end}}
+                                    />
+                                    {{else if eq .FieldType "number"}}
+                                    <input
+                                        type="number"
+                                        class="form-control"
+                                        id="field-{{.ID}}"
+                                        name="field_{{.ID}}"
+                                        {{if
+                                        .Placeholder}}placeholder="{{.Placeholder}}"
+                                        {{end}}
+                                        {{if
+                                        .Required}}required{{end}}
+                                    />
+                                    {{else}}
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="field-{{.ID}}"
+                                        name="field_{{.ID}}"
+                                        {{if
+                                        .Placeholder}}placeholder="{{.Placeholder}}"
+                                        {{end}}
+                                        {{if
+                                        .Required}}required{{end}}
+                                    />
+                                    {{end}}
+                                </div>
+                                {{end}}
+                            </div>
+                            {{end}}
+
                             <!-- Comments Section -->
                             <div class="ranking-container">
                                 <h5 class="mb-3">
@@ -584,11 +655,35 @@
                     return;
                 }
 
+                // Validate required custom fields
+                let hasRequiredFieldError = false;
+                document.querySelectorAll('[required][id^="field-"]').forEach(field => {
+                    if (!field.value.trim()) {
+                        field.classList.add('is-invalid');
+                        hasRequiredFieldError = true;
+                    } else {
+                        field.classList.remove('is-invalid');
+                    }
+                });
+
+                if (hasRequiredFieldError) {
+                    alert('Please fill in all required fields before submitting.');
+                    return;
+                }
+
+                // Collect custom field values
+                const fieldValues = {};
+                document.querySelectorAll('[id^="field-"]').forEach(field => {
+                    const fieldId = field.id.replace('field-', '');
+                    fieldValues[fieldId] = field.value;
+                });
+
                 // Collect form data
                 const formData = {
                     user_id: '', // Will be generated server-side if empty
                     free_text: document.getElementById('free-text').value || '',
-                    rankings: rankings
+                    rankings: rankings,
+                    field_values: fieldValues
                 };
 
                 // Submit via fetch

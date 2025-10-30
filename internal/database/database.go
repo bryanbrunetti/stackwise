@@ -62,8 +62,10 @@ func Migrate() error {
 	err := DB.AutoMigrate(
 		&models.Form{},
 		&models.Choice{},
+		&models.FormField{},
 		&models.Response{},
 		&models.ResponseChoice{},
+		&models.ResponseFieldValue{},
 	)
 	if err != nil {
 		return fmt.Errorf("failed to migrate database: %w", err)

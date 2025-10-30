@@ -251,9 +251,10 @@ func (h *Handler) FormSubmit(c *gin.Context) {
 	}
 
 	var submission struct {
-		UserID   string                  `json:"user_id"`
-		FreeText string                  `json:"free_text"`
-		Rankings []models.ResponseChoice `json:"rankings"`
+		UserID      string                  `json:"user_id"`
+		FreeText    string                  `json:"free_text"`
+		Rankings    []models.ResponseChoice `json:"rankings"`
+		FieldValues map[string]string       `json:"field_values"` // field_id -> value
 	}
 
 	if err := c.ShouldBindJSON(&submission); err != nil {
@@ -272,7 +273,20 @@ func (h *Handler) FormSubmit(c *gin.Context) {
 		return
 	}
 
-	err = h.formService.SubmitResponse(uint(id), submission.UserID, submission.FreeText, submission.Rankings)
+	// Convert string field IDs to uint
+	fieldValues := make(map[uint]string)
+	for fieldIDStr, value := range submission.FieldValues {
+		if fieldIDStr != "" {
+			fieldID, err := strconv.ParseUint(fieldIDStr, 10, 32)
+			if err != nil {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid field ID: " + fieldIDStr})
+				return
+			}
+			fieldValues[uint(fieldID)] = value
+		}
+	}
+
+	err = h.formService.SubmitResponseWithFields(uint(id), submission.UserID, submission.FreeText, submission.Rankings, fieldValues)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -377,4 +391,124 @@ func (h *Handler) Home(c *gin.Context) {
 	c.HTML(http.StatusOK, "home.html", gin.H{
 		"forms": activeForms,
 	})
+}
+
+// Form Field Management Handlers
+
+// AdminCreateFormField creates a new form field
+func (h *Handler) AdminCreateFormField(c *gin.Context) {
+	idStr := c.Param("id")
+	id, err := strconv.ParseUint(idStr, 10, 32)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid form ID"})
+		return
+	}
+
+	fieldType := c.PostForm("field_type")
+	label := c.PostForm("label")
+	placeholder := c.PostForm("placeholder")
+	requiredStr := c.PostForm("required")
+	orderStr := c.PostForm("order")
+
+	if fieldType == "" || label == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Field type and label are required"})
+		return
+	}
+
+	required := requiredStr == "on" || requiredStr == "true"
+
+	order := 0
+	if orderStr != "" {
+		orderInt, err := strconv.Atoi(orderStr)
+		if err == nil {
+			order = orderInt
+		}
+	}
+
+	field, err := h.formService.CreateFormField(uint(id), fieldType, label, placeholder, required, order)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"field":   field,
+	})
+}
+
+// AdminUpdateFormField updates an existing form field
+func (h *Handler) AdminUpdateFormField(c *gin.Context) {
+	idStr := c.Param("id")
+	fieldIDStr := c.Param("field_id")
+
+	_, err := strconv.ParseUint(idStr, 10, 32)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid form ID"})
+		return
+	}
+
+	fieldID, err := strconv.ParseUint(fieldIDStr, 10, 32)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid field ID"})
+		return
+	}
+
+	fieldType := c.PostForm("field_type")
+	label := c.PostForm("label")
+	placeholder := c.PostForm("placeholder")
+	requiredStr := c.PostForm("required")
+	orderStr := c.PostForm("order")
+
+	if fieldType == "" || label == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Field type and label are required"})
+		return
+	}
+
+	required := requiredStr == "on" || requiredStr == "true"
+
+	order := 0
+	if orderStr != "" {
+		orderInt, err := strconv.Atoi(orderStr)
+		if err == nil {
+			order = orderInt
+		}
+	}
+
+	field, err := h.formService.UpdateFormField(uint(fieldID), fieldType, label, placeholder, required, order)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"field":   field,
+	})
+}
+
+// AdminDeleteFormField deletes a form field
+func (h *Handler) AdminDeleteFormField(c *gin.Context) {
+	idStr := c.Param("id")
+	fieldIDStr := c.Param("field_id")
+
+	_, err := strconv.ParseUint(idStr, 10, 32)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid form ID"})
+		return
+	}
+
+	fieldID, err := strconv.ParseUint(fieldIDStr, 10, 32)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid field ID"})
+		return
+	}
+
+	err = h.formService.DeleteFormField(uint(fieldID))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"success": true})
 }

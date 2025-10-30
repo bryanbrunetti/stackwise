@@ -31,11 +31,17 @@ func (s *FormService) CreateForm(title, description string, topX int) (*models.F
 	return form, nil
 }
 
-// GetForm retrieves a form by ID with its choices
+// GetForm retrieves a form by ID with its choices and form fields
 func (s *FormService) GetForm(id uint) (*models.Form, error) {
 	var form models.Form
 	if err := database.DB.Preload("Choices").First(&form, id).Error; err != nil {
 		return nil, fmt.Errorf("failed to get form: %w", err)
+	}
+
+	// Load form fields separately to avoid query issues
+	if err := database.DB.Where("form_id = ?", id).Order("\"order\", id").Find(&form.FormFields).Error; err != nil {
+		// Don't fail if form fields can't be loaded, just log and continue
+		fmt.Printf("Warning: failed to load form fields: %v\n", err)
 	}
 
 	return &form, nil
@@ -46,6 +52,11 @@ func (s *FormService) GetAllForms() ([]models.Form, error) {
 	var forms []models.Form
 	if err := database.DB.Preload("Choices").Find(&forms).Error; err != nil {
 		return nil, fmt.Errorf("failed to get forms: %w", err)
+	}
+
+	// Load form fields for each form separately
+	for i := range forms {
+		database.DB.Where("form_id = ?", forms[i].ID).Order("\"order\", id").Find(&forms[i].FormFields)
 	}
 
 	return forms, nil
@@ -182,11 +193,11 @@ func (s *FormService) GetFormChoicesGrouped(formID uint) (map[string][]models.Ch
 	return grouped, nil
 }
 
-// SubmitResponse submits a user's response to a form
-func (s *FormService) SubmitResponse(formID uint, userID, freeText string, rankings []models.ResponseChoice) error {
+// SubmitResponseWithFields submits a user's response to a form with custom field values
+func (s *FormService) SubmitResponseWithFields(formID uint, userID, freeText string, rankings []models.ResponseChoice, fieldValues map[uint]string) error {
 	// Validate form exists and is active
 	var form models.Form
-	if err := database.DB.First(&form, formID).Error; err != nil {
+	if err := database.DB.Preload("FormFields").First(&form, formID).Error; err != nil {
 		return fmt.Errorf("form not found: %w", err)
 	}
 
@@ -197,6 +208,16 @@ func (s *FormService) SubmitResponse(formID uint, userID, freeText string, ranki
 	// Validate rankings count if TopX is set
 	if form.TopX > 0 && len(rankings) > form.TopX {
 		return fmt.Errorf("too many choices ranked (max: %d)", form.TopX)
+	}
+
+	// Validate required form fields
+	for _, field := range form.FormFields {
+		if field.Required {
+			value, exists := fieldValues[field.ID]
+			if !exists || strings.TrimSpace(value) == "" {
+				return fmt.Errorf("required field '%s' is missing or empty", field.Label)
+			}
+		}
 	}
 
 	// Start transaction
@@ -228,11 +249,31 @@ func (s *FormService) SubmitResponse(formID uint, userID, freeText string, ranki
 		}
 	}
 
+	// Create response field values
+	for fieldID, value := range fieldValues {
+		if strings.TrimSpace(value) != "" { // Only save non-empty values
+			responseFieldValue := &models.ResponseFieldValue{
+				ResponseID:  response.ID,
+				FormFieldID: fieldID,
+				Value:       strings.TrimSpace(value),
+			}
+			if err := tx.Create(responseFieldValue).Error; err != nil {
+				tx.Rollback()
+				return fmt.Errorf("failed to create response field value: %w", err)
+			}
+		}
+	}
+
 	if err := tx.Commit().Error; err != nil {
 		return fmt.Errorf("failed to commit transaction: %w", err)
 	}
 
 	return nil
+}
+
+// SubmitResponse submits a user's response to a form (backward compatible)
+func (s *FormService) SubmitResponse(formID uint, userID, freeText string, rankings []models.ResponseChoice) error {
+	return s.SubmitResponseWithFields(formID, userID, freeText, rankings, make(map[uint]string))
 }
 
 // GetFormStats returns statistics for a form
@@ -307,4 +348,61 @@ func (s *FormService) ValidateRankings(rankings []models.ResponseChoice) error {
 	}
 
 	return nil
+}
+
+// CreateFormField creates a new form field
+func (s *FormService) CreateFormField(formID uint, fieldType, label, placeholder string, required bool, order int) (*models.FormField, error) {
+	field := &models.FormField{
+		FormID:      formID,
+		FieldType:   fieldType,
+		Label:       label,
+		Placeholder: placeholder,
+		Required:    required,
+		Order:       order,
+	}
+
+	if err := database.DB.Create(field).Error; err != nil {
+		return nil, fmt.Errorf("failed to create form field: %w", err)
+	}
+
+	return field, nil
+}
+
+// UpdateFormField updates an existing form field
+func (s *FormService) UpdateFormField(fieldID uint, fieldType, label, placeholder string, required bool, order int) (*models.FormField, error) {
+	var field models.FormField
+	if err := database.DB.First(&field, fieldID).Error; err != nil {
+		return nil, fmt.Errorf("form field not found: %w", err)
+	}
+
+	field.FieldType = fieldType
+	field.Label = label
+	field.Placeholder = placeholder
+	field.Required = required
+	field.Order = order
+
+	if err := database.DB.Save(&field).Error; err != nil {
+		return nil, fmt.Errorf("failed to update form field: %w", err)
+	}
+
+	return &field, nil
+}
+
+// DeleteFormField deletes a form field
+func (s *FormService) DeleteFormField(fieldID uint) error {
+	if err := database.DB.Delete(&models.FormField{}, fieldID).Error; err != nil {
+		return fmt.Errorf("failed to delete form field: %w", err)
+	}
+
+	return nil
+}
+
+// GetFormFields retrieves all form fields for a form
+func (s *FormService) GetFormFields(formID uint) ([]models.FormField, error) {
+	var fields []models.FormField
+	if err := database.DB.Where("form_id = ?", formID).Order("\"order\", id").Find(&fields).Error; err != nil {
+		return nil, fmt.Errorf("failed to get form fields: %w", err)
+	}
+
+	return fields, nil
 }
